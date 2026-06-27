@@ -1230,3 +1230,45 @@ func BenchmarkFormatLargePolicy(b *testing.B) {
 		}
 	}
 }
+
+func TestIdempotent(t *testing.T) {
+	t.Parallel()
+
+	raw := []byte("package test\n\np if { true }\n")
+	formatted, err := SourceWithOpts("policy.rego", raw, Opts{RegoVersion: ast.RegoV1, SkipDefensiveCopying: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := IdempotentWithOpts("policy.rego", formatted, Opts{RegoVersion: ast.RegoV1}); err != nil {
+		t.Fatalf("expected formatted source to be idempotent: %v", err)
+	}
+
+	// Compact one-liner is not what the formatter emits.
+	unformatted := []byte("package test\np if { true }\n")
+	if err := IdempotentWithOpts("policy.rego", unformatted, Opts{RegoVersion: ast.RegoV1}); err == nil {
+		t.Fatal("expected unformatted source to return an error")
+	} else if err.Error() != "source is not formatted" {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if err := Idempotent("policy.rego", nil); err != nil {
+		t.Fatalf("empty source should be treated as idempotent: %v", err)
+	}
+
+	if err := Idempotent("policy.rego", []byte("not valid rego {{{")); err == nil {
+		t.Fatal("expected parse error for invalid source")
+	}
+}
+
+func TestIdempotentWithOpts(t *testing.T) {
+	t.Parallel()
+
+	raw := []byte("package test\n\np if {\n\ttrue\n}\n")
+	formatted, err := SourceWithOpts("policy.rego", raw, Opts{RegoVersion: ast.RegoV1, SkipDefensiveCopying: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := IdempotentWithOpts("policy.rego", formatted, Opts{RegoVersion: ast.RegoV1}); err != nil {
+		t.Fatalf("expected idempotent with opts: %v", err)
+	}
+}
