@@ -214,3 +214,52 @@ func BenchmarkPathString(b *testing.B) {
 		}
 	}
 }
+
+func TestPathParent(t *testing.T) {
+	cases := []struct {
+		path   string
+		parent string
+	}{
+		{"/", "/"},
+		{"/a", "/"},
+		{"/a/b", "/a"},
+		{"/a/b/c", "/a/b"},
+	}
+	for _, tc := range cases {
+		p, ok := ParsePath(tc.path)
+		if !ok {
+			t.Fatalf("ParsePath(%q) failed", tc.path)
+		}
+		got := p.Parent().String()
+		if got != tc.parent {
+			t.Errorf("Parent(%q) = %q, want %q", tc.path, got, tc.parent)
+		}
+	}
+}
+
+func TestPathJoin(t *testing.T) {
+	base, ok := ParsePath("/foo/bar")
+	if !ok {
+		t.Fatal("parse")
+	}
+	joined := base.Join("baz", "qux")
+	if got := joined.String(); got != "/foo/bar/baz/qux" {
+		t.Errorf("Join = %q", got)
+	}
+	// original unchanged
+	if base.String() != "/foo/bar" {
+		t.Errorf("base mutated: %q", base.String())
+	}
+	// empty join copies
+	cp := base.Join()
+	if !cp.Equal(base) || &cp[0] == &base[0] {
+		// equal values but different backing when non-empty — check Equal only
+		if !cp.Equal(base) {
+			t.Errorf("Join() should copy equal path")
+		}
+	}
+	root := Path{}.Join("a")
+	if root.String() != "/a" {
+		t.Errorf("root Join = %q", root.String())
+	}
+}

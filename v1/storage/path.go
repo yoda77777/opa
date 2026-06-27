@@ -97,6 +97,32 @@ func (p Path) HasPrefix(other Path) bool {
 	return len(other) <= len(p) && p[:len(other)].Equal(other)
 }
 
+// Parent returns the path with the last segment removed. For the root path
+// (empty path / "/"), Parent returns the root path unchanged.
+func (p Path) Parent() Path {
+	if len(p) == 0 {
+		return Path{}
+	}
+	out := make(Path, len(p)-1)
+	copy(out, p[:len(p)-1])
+	return out
+}
+
+// Join returns a new path with segments appended to p. Empty segments are
+// preserved (callers that want to skip empties should filter first). The
+// result is a new slice; p is not modified.
+func (p Path) Join(segments ...string) Path {
+	if len(segments) == 0 {
+		out := make(Path, len(p))
+		copy(out, p)
+		return out
+	}
+	out := make(Path, len(p)+len(segments))
+	copy(out, p)
+	copy(out[len(p):], segments)
+	return out
+}
+
 // Ref returns a ref that represents p rooted at head.
 func (p Path) Ref(head *ast.Term) (ref ast.Ref) {
 	ref = make(ast.Ref, len(p)+1)
