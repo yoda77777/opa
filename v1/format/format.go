@@ -70,6 +70,45 @@ func Source(filename string, src []byte) ([]byte, error) {
 	return SourceWithOpts(filename, src, Opts{SkipDefensiveCopying: true})
 }
 
+// Idempotent reports whether formatting src would leave it unchanged.
+// It returns nil when src is already formatted (or empty), an error from
+// parsing/formatting when the input is invalid, or a descriptive error when
+// formatting would modify the bytes. Useful for CI checks and tests that
+// want to assert formatter stability without comparing golden files by hand.
+func Idempotent(filename string, src []byte) error {
+	if len(src) == 0 {
+		return nil
+	}
+	out, err := Source(filename, src)
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(src, out) {
+		return errors.New("source is not formatted")
+	}
+	return nil
+}
+
+// IdempotentWithOpts is like Idempotent but uses the provided formatting options.
+func IdempotentWithOpts(filename string, src []byte, opts Opts) error {
+	if len(src) == 0 {
+		return nil
+	}
+	// SourceWithOpts defaults SkipDefensiveCopying false for Ast paths; for
+	// source bytes we prefer avoiding an extra AST copy.
+	if !opts.SkipDefensiveCopying {
+		opts.SkipDefensiveCopying = true
+	}
+	out, err := SourceWithOpts(filename, src, opts)
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(src, out) {
+		return errors.New("source is not formatted")
+	}
+	return nil
+}
+
 func SourceWithOpts(filename string, src []byte, opts Opts) ([]byte, error) {
 	regoVersion := opts.effectiveRegoVersion()
 
