@@ -182,6 +182,7 @@
       "strings.any_prefix_match",
       "strings.any_suffix_match",
       "strings.count",
+      "strings.fields",
       "strings.render_template",
       "strings.replace_n",
       "strings.reverse",
@@ -23948,6 +23949,26 @@
       "description": "count of occurrences, `0` if not found",
       "name": "output",
       "type": "number"
+    },
+    "wasm": false
+  },
+  "strings.fields": {
+    "args": [
+      {
+        "description": "string to split on whitespace",
+        "name": "str",
+        "type": "string"
+      }
+    ],
+    "available": [
+      "edge"
+    ],
+    "description": "Splits `str` around one or more consecutive Unicode whitespace characters (as defined by Unicode's White Space property), returning an array of the non-empty substrings. Leading and trailing whitespace is ignored. Equivalent to Go's `strings.Fields`.",
+    "introduced": "edge",
+    "result": {
+      "description": "array of non-empty whitespace-separated fields from `str`",
+      "name": "output",
+      "type": "array[string]"
     },
     "wasm": false
   },

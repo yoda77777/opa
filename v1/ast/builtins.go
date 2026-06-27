@@ -151,6 +151,7 @@ var DefaultBuiltins = [...]*Builtin{
 	TrimSpace,
 	Sprintf,
 	StringReverse,
+	StringFields,
 	RenderTemplate,
 	InternalTemplateString,
 
@@ -1435,6 +1436,19 @@ var StringReverse = &Builtin{
 			types.Named("x", types.S).Description("string to reverse"),
 		),
 		types.Named("y", types.S).Description("reversed string"),
+	),
+	Categories:  stringsCat,
+	CanSkipBctx: true,
+}
+
+var StringFields = &Builtin{
+	Name:        "strings.fields",
+	Description: "Splits `str` around one or more consecutive Unicode whitespace characters (as defined by Unicode's White Space property), returning an array of the non-empty substrings. Leading and trailing whitespace is ignored. Equivalent to Go's `strings.Fields`.",
+	Decl: types.NewFunction(
+		types.Args(
+			types.Named("str", types.S).Description("string to split on whitespace"),
+		),
+		types.Named("output", types.NewArray(nil, types.S)).Description("array of non-empty whitespace-separated fields from `str`"),
 	),
 	Categories:  stringsCat,
 	CanSkipBctx: true,
