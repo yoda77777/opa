@@ -793,6 +793,59 @@ func reverseString(str string) string {
 	return string(buf)
 }
 
+func builtinStringPadLeft(_ BuiltinContext, operands []*ast.Term, iter func(*ast.Term) error) error {
+	s, err := builtins.StringOperand(operands[0].Value, 1)
+	if err != nil {
+		return err
+	}
+
+	width, err := builtins.IntOperand(operands[1].Value, 2)
+	if err != nil {
+		return err
+	}
+	if width < 0 {
+		return errors.New("strings.pad_left: width must be a non-negative integer")
+	}
+
+	pad, err := builtins.StringOperand(operands[2].Value, 3)
+	if err != nil {
+		return err
+	}
+	if len(pad) == 0 {
+		return errors.New("strings.pad_left: pad must be a non-empty string")
+	}
+
+	str := string(s)
+	strLen := utf8.RuneCountInString(str)
+	if strLen >= width {
+		return iter(ast.InternedTerm(str))
+	}
+
+	need := width - strLen
+	padStr := string(pad)
+	padRunes := []rune(padStr)
+	padRuneLen := len(padRunes)
+
+	// Build padding of exactly `need` runes by repeating `pad`.
+	var b strings.Builder
+	// Approximate byte capacity: pad may be multi-byte.
+	b.Grow(len(padStr)*((need/padRuneLen)+1) + len(str))
+	written := 0
+	for written < need {
+		remaining := need - written
+		if remaining >= padRuneLen {
+			b.WriteString(padStr)
+			written += padRuneLen
+		} else {
+			b.WriteString(string(padRunes[:remaining]))
+			written = need
+		}
+	}
+	b.WriteString(str)
+
+	return iter(ast.InternedTerm(b.String()))
+}
+
 func init() {
 	RegisterBuiltinFunc(ast.FormatInt.Name, builtinFormatInt)
 	RegisterBuiltinFunc(ast.Concat.Name, builtinConcat)
@@ -818,4 +871,5 @@ func init() {
 	RegisterBuiltinFunc(ast.AnyPrefixMatch.Name, builtinAnyPrefixMatch)
 	RegisterBuiltinFunc(ast.AnySuffixMatch.Name, builtinAnySuffixMatch)
 	RegisterBuiltinFunc(ast.StringReverse.Name, builtinReverse)
+	RegisterBuiltinFunc(ast.StringPadLeft.Name, builtinStringPadLeft)
 }
