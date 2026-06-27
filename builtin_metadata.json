@@ -182,6 +182,7 @@
       "strings.any_prefix_match",
       "strings.any_suffix_match",
       "strings.count",
+      "strings.pad_right",
       "strings.render_template",
       "strings.replace_n",
       "strings.reverse",
@@ -23948,6 +23949,36 @@
       "description": "count of occurrences, `0` if not found",
       "name": "output",
       "type": "number"
+    },
+    "wasm": false
+  },
+  "strings.pad_right": {
+    "args": [
+      {
+        "description": "string to pad",
+        "name": "str",
+        "type": "string"
+      },
+      {
+        "description": "minimum result length in runes (non-negative integer)",
+        "name": "width",
+        "type": "number"
+      },
+      {
+        "description": "non-empty string used to pad on the right",
+        "name": "pad",
+        "type": "string"
+      }
+    ],
+    "available": [
+      "edge"
+    ],
+    "description": "Pads `str` on the right with `pad` until the result is at least `width` runes long. If `str` is already at least `width` runes, it is returned unchanged. `pad` must be a non-empty string.",
+    "introduced": "edge",
+    "result": {
+      "description": "`str` right-padded to at least `width` runes",
+      "name": "output",
+      "type": "string"
     },
     "wasm": false
   },
