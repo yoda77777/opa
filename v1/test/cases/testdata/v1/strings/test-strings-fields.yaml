@@ -1,0 +1,65 @@
+---
+cases:
+  - note: strings/fields_basic
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := strings.fields("foo bar baz")
+    want_result:
+      - x: ["foo", "bar", "baz"]
+  - note: strings/fields_multiple_spaces
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := strings.fields("  a   b  c  ")
+    want_result:
+      - x: ["a", "b", "c"]
+  - note: strings/fields_tabs_and_newlines
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := strings.fields("one\ttwo\nthree")
+    want_result:
+      - x: ["one", "two", "three"]
+  - note: strings/fields_empty
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := strings.fields("")
+    want_result:
+      - x: []
+  - note: strings/fields_only_whitespace
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := strings.fields("   \t\n  ")
+    want_result:
+      - x: []
+  - note: strings/fields_single_token
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := strings.fields("solo")
+    want_result:
+      - x: ["solo"]
+  - note: strings/fields_unicode
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := strings.fields("こんにちは 世界")
+    want_result:
+      - x: ["こんにちは", "世界"]

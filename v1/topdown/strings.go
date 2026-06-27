@@ -793,6 +793,25 @@ func reverseString(str string) string {
 	return string(buf)
 }
 
+func builtinStringFields(_ BuiltinContext, operands []*ast.Term, iter func(*ast.Term) error) error {
+	s, err := builtins.StringOperand(operands[0].Value, 1)
+	if err != nil {
+		return err
+	}
+
+	fields := strings.Fields(string(s))
+	if len(fields) == 0 {
+		return iter(ast.InternedEmptyArray)
+	}
+
+	terms := make([]*ast.Term, len(fields))
+	for i, f := range fields {
+		terms[i] = ast.InternedTerm(f)
+	}
+
+	return iter(ast.ArrayTerm(terms...))
+}
+
 func init() {
 	RegisterBuiltinFunc(ast.FormatInt.Name, builtinFormatInt)
 	RegisterBuiltinFunc(ast.Concat.Name, builtinConcat)
@@ -818,4 +837,5 @@ func init() {
 	RegisterBuiltinFunc(ast.AnyPrefixMatch.Name, builtinAnyPrefixMatch)
 	RegisterBuiltinFunc(ast.AnySuffixMatch.Name, builtinAnySuffixMatch)
 	RegisterBuiltinFunc(ast.StringReverse.Name, builtinReverse)
+	RegisterBuiltinFunc(ast.StringFields.Name, builtinStringFields)
 }

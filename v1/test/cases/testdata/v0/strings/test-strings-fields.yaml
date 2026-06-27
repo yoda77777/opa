@@ -1,0 +1,26 @@
+---
+cases:
+  - note: "strings/fields_basic"
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+        p = strings.fields("foo bar baz")
+    want_result:
+      - x: ["foo", "bar", "baz"]
+  - note: "strings/fields_empty"
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+        p = strings.fields("")
+    want_result:
+      - x: []
+  - note: "strings/fields_multiple_spaces"
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+        p = strings.fields("  a   b  c  ")
+    want_result:
+      - x: ["a", "b", "c"]

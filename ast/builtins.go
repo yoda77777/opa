@@ -228,6 +228,8 @@ var Sprintf = v1.Sprintf
 
 var StringReverse = v1.StringReverse
 
+var StringFields = v1.StringFields
+
 var RenderTemplate = v1.RenderTemplate
 
 /**

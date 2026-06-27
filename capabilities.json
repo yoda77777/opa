@@ -4066,6 +4066,23 @@
       }
     },
     {
+      "name": "strings.fields",
+      "decl": {
+        "args": [
+          {
+            "type": "string"
+          }
+        ],
+        "result": {
+          "dynamic": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": "function"
+      }
+    },
+    {
       "name": "strings.render_template",
       "decl": {
         "args": [
