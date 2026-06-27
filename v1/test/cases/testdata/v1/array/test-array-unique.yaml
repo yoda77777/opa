@@ -1,0 +1,74 @@
+---
+cases:
+  - note: array/unique_basic
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := array.unique([1, 2, 2, 3, 1])
+    want_result:
+      - x: [1, 2, 3]
+  - note: array/unique_preserves_order
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := array.unique(["b", "a", "b", "c", "a"])
+    want_result:
+      - x: ["b", "a", "c"]
+  - note: array/unique_empty
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := array.unique([])
+    want_result:
+      - x: []
+  - note: array/unique_no_duplicates
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := array.unique([1, 2, 3])
+    want_result:
+      - x: [1, 2, 3]
+  - note: array/unique_single
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := array.unique(["only"])
+    want_result:
+      - x: ["only"]
+  - note: array/unique_mixed_types
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := array.unique([1, "1", 1, null, null, true, true])
+    want_result:
+      - x: [1, "1", null, true]
+  - note: array/unique_nested
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := array.unique([[1], [2], [1], [2, 3]])
+    want_result:
+      - x: [[1], [2], [2, 3]]
+  - note: array/unique_all_same
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+
+        p := array.unique([7, 7, 7])
+    want_result:
+      - x: [7]

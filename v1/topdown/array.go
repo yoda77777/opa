@@ -144,9 +144,43 @@ func builtinArrayReverse(_ BuiltinContext, operands []*ast.Term, iter func(*ast.
 	return iter(ast.ArrayTerm(reversedArr...))
 }
 
+func builtinArrayUnique(_ BuiltinContext, operands []*ast.Term, iter func(*ast.Term) error) error {
+	arr, err := builtins.ArrayOperand(operands[0].Value, 1)
+	if err != nil {
+		return err
+	}
+
+	length := arr.Len()
+	if length == 0 {
+		return iter(ast.InternedEmptyArray)
+	}
+	if length == 1 {
+		return iter(operands[0])
+	}
+
+	seen := ast.NewSet()
+	unique := make([]*ast.Term, 0, length)
+	for i := range length {
+		elem := arr.Elem(i)
+		if seen.Contains(elem) {
+			continue
+		}
+		seen.Add(elem)
+		unique = append(unique, elem)
+	}
+
+	// Fast path: no duplicates removed.
+	if len(unique) == length {
+		return iter(operands[0])
+	}
+
+	return iter(ast.ArrayTerm(unique...))
+}
+
 func init() {
 	RegisterBuiltinFunc(ast.ArrayConcat.Name, builtinArrayConcat)
 	RegisterBuiltinFunc(ast.ArrayFlatten.Name, builtinArrayFlatten)
 	RegisterBuiltinFunc(ast.ArraySlice.Name, builtinArraySlice)
 	RegisterBuiltinFunc(ast.ArrayReverse.Name, builtinArrayReverse)
+	RegisterBuiltinFunc(ast.ArrayUnique.Name, builtinArrayUnique)
 }
