@@ -151,6 +151,7 @@ var DefaultBuiltins = [...]*Builtin{
 	TrimSpace,
 	Sprintf,
 	StringReverse,
+	StringPadRight,
 	RenderTemplate,
 	InternalTemplateString,
 
@@ -1435,6 +1436,21 @@ var StringReverse = &Builtin{
 			types.Named("x", types.S).Description("string to reverse"),
 		),
 		types.Named("y", types.S).Description("reversed string"),
+	),
+	Categories:  stringsCat,
+	CanSkipBctx: true,
+}
+
+var StringPadRight = &Builtin{
+	Name:        "strings.pad_right",
+	Description: "Pads `str` on the right with `pad` until the result is at least `width` runes long. If `str` is already at least `width` runes, it is returned unchanged. `pad` must be a non-empty string.",
+	Decl: types.NewFunction(
+		types.Args(
+			types.Named("str", types.S).Description("string to pad"),
+			types.Named("width", types.N).Description("minimum result length in runes (non-negative integer)"),
+			types.Named("pad", types.S).Description("non-empty string used to pad on the right"),
+		),
+		types.Named("output", types.S).Description("`str` right-padded to at least `width` runes"),
 	),
 	Categories:  stringsCat,
 	CanSkipBctx: true,
