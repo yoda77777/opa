@@ -12,7 +12,8 @@
       "array.concat",
       "array.flatten",
       "array.reverse",
-      "array.slice"
+      "array.slice",
+      "array.unique"
     ],
     "bits": [
       "bits.and",
@@ -1382,6 +1383,26 @@
       "type": "array[any]"
     },
     "wasm": true
+  },
+  "array.unique": {
+    "args": [
+      {
+        "description": "the array to deduplicate",
+        "name": "arr",
+        "type": "array[any]"
+      }
+    ],
+    "available": [
+      "edge"
+    ],
+    "description": "Returns a new array with duplicate elements removed, preserving the order of first occurrence.",
+    "introduced": "edge",
+    "result": {
+      "description": "array of unique elements from `arr` in first-seen order",
+      "name": "output",
+      "type": "array[any]"
+    },
+    "wasm": false
   },
   "assign": {
     "args": [

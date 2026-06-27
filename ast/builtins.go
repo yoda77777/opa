@@ -143,6 +143,8 @@ var ArraySlice = v1.ArraySlice
 
 var ArrayReverse = v1.ArrayReverse
 
+var ArrayUnique = v1.ArrayUnique
+
 /**
  * Conversions
  */

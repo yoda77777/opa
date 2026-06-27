@@ -98,6 +98,7 @@ var DefaultBuiltins = [...]*Builtin{
 	ArrayFlatten,
 	ArraySlice,
 	ArrayReverse,
+	ArrayUnique,
 
 	// Conversions
 	ToNumber,
@@ -930,6 +931,18 @@ var ArrayReverse = &Builtin{
 			types.Named("arr", types.NewArray(nil, types.A)).Description("the array to be reversed"),
 		),
 		types.Named("rev", types.NewArray(nil, types.A)).Description("an array containing the elements of `arr` in reverse order"),
+	),
+	CanSkipBctx: true,
+}
+
+var ArrayUnique = &Builtin{
+	Name:        "array.unique",
+	Description: "Returns a new array with duplicate elements removed, preserving the order of first occurrence.",
+	Decl: types.NewFunction(
+		types.Args(
+			types.Named("arr", types.NewArray(nil, types.A)).Description("the array to deduplicate"),
+		),
+		types.Named("output", types.NewArray(nil, types.A)).Description("array of unique elements from `arr` in first-seen order"),
 	),
 	CanSkipBctx: true,
 }
