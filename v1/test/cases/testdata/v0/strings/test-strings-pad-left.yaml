@@ -1,0 +1,27 @@
+---
+cases:
+  - note: "strings/pad_left_basic"
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+        p = strings.pad_left("42", 5, "0")
+    want_result:
+      - x: "00042"
+  - note: "strings/pad_left_already_wide_enough"
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+        p = strings.pad_left("hello", 3, "*")
+    want_result:
+      - x: hello
+  - note: "strings/pad_left_empty_pad"
+    query: data.test.p = x
+    modules:
+      - |
+        package test
+        p = strings.pad_left("x", 5, "")
+    strict_error: true
+    want_error_code: eval_builtin_error
+    want_error: "strings.pad_left: pad must be a non-empty string"

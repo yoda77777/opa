@@ -4066,6 +4066,26 @@
       }
     },
     {
+      "name": "strings.pad_left",
+      "decl": {
+        "args": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "result": {
+          "type": "string"
+        },
+        "type": "function"
+      }
+    },
+    {
       "name": "strings.render_template",
       "decl": {
         "args": [
